@@ -1,0 +1,32 @@
+var express = require('express');
+var cors = require('cors');
+require('dotenv').config()
+const multer = require('multer')  // require di multer
+const upload = multer({dest: 'uploads/'}) // creo upload multer // new
+
+var app = express();
+
+app.use(cors());
+app.use('/public', express.static(process.cwd() + '/public'));
+
+app.get('/', function (req, res) {
+  res.sendFile(process.cwd() + '/views/index.html');
+});
+
+//middleware multer esercizio!
+
+app.post("/api/fileanalyse", upload.single("upfile"), (req, res) => {
+  // qui multer ha già salvato il file
+  
+  console.log(req.file); // e l’oggetto req.file contiene le info del file
+  res.json({
+    name: req.file.originalname,
+    type: req.file.mimetype,
+    size: req.file.size
+  });
+}); // fine esercizio
+
+const port = process.env.PORT || 3000;
+app.listen(port, function () {
+  console.log('Your app is listening on port ' + port)
+});
